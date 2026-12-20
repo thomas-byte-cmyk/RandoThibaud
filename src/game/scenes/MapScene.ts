@@ -31,6 +31,7 @@ export class MapScene extends Phaser.Scene {
 
   create() {
     this.busy = false
+    this.introRunning = false
     this.cameras.main.fadeIn(400, 15, 29, 51)
     this.dlg = new Dialogue(this)
     this.drawValley()
@@ -45,7 +46,10 @@ export class MapScene extends Phaser.Scene {
     if (dayAvailable() && !Save.get().dayIntroSeen) this.time.delayedCall(450, () => void this.intro())
   }
 
+  private introRunning = false
   private async intro() {
+    if (this.introRunning || !this.sys.isActive()) return
+    this.introRunning = true
     this.busy = true
     const d = dayDef()
     // carton « Jour N »
@@ -54,9 +58,18 @@ export class MapScene extends Phaser.Scene {
     const t2 = txt(this, W / 2, H / 2 + 40, d.titre, 44, '#ffffff').setOrigin(0.5).setDepth(1401).setAlpha(0)
     Sfx.fanfare()
     this.tweens.add({ targets: [t1, t2], alpha: 1, duration: 500 })
-    await new Promise((r) => this.time.delayedCall(1900, r))
-    this.tweens.add({ targets: [shade, t1, t2], alpha: 0, duration: 400 })
-    await new Promise((r) => this.time.delayedCall(400, r))
+    // le carton disparaît tout seul, ou plus vite d'un simple toucher
+    shade.setInteractive()
+    await new Promise<void>((r) => {
+      const ev = this.time.delayedCall(1900, () => r())
+      shade.once('pointerdown', () => {
+        ev.remove()
+        r()
+      })
+    })
+    shade.disableInteractive()
+    this.tweens.add({ targets: [shade, t1, t2], alpha: 0, duration: 300 })
+    await new Promise((r) => this.time.delayedCall(300, r))
     shade.destroy()
     t1.destroy()
     t2.destroy()

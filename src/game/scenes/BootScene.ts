@@ -37,7 +37,9 @@ export class BootScene extends Phaser.Scene {
     }
     const fonts = (document as Document & { fonts?: FontFaceSet }).fonts
     if (fonts?.load) {
-      Promise.all([fonts.load('600 32px Fredoka'), fonts.load('500 32px Fredoka'), fonts.load('700 32px Fredoka')])
+      // on n'attend jamais la police plus de 2,5 s (certains navigateurs ne répondent pas)
+      const timeout = new Promise((r) => setTimeout(r, 2500))
+      Promise.race([Promise.all([fonts.load('600 32px Fredoka'), fonts.load('500 32px Fredoka'), fonts.load('700 32px Fredoka')]), timeout])
         .catch(() => undefined)
         .then(() => this.time.delayedCall(50, go))
     } else go()

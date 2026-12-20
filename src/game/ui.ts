@@ -234,7 +234,8 @@ export class Dialogue {
     })
     root.add(body)
     const hint = txt(s, W - 70, H - 46, '▼', 24, narr ? C.creamS : C.inkS).setOrigin(1, 1)
-    s.tweens.add({ targets: hint, y: H - 40, yoyo: true, repeat: -1, duration: 400 })
+    const bounce = s.tweens.add({ targets: hint, y: H - 40, yoyo: true, repeat: -1, duration: 400 })
+    hint.once('destroy', () => bounce.remove())
     root.add(hint)
     this.root = root
     return { body, hint }
@@ -515,7 +516,13 @@ export function fadeIn(scene: Phaser.Scene) {
   scene.cameras.main.fadeIn(400, 15, 29, 51)
 }
 
+const leaving = new WeakSet<Phaser.Scene>()
 export function goto(scene: Phaser.Scene, key: string, data?: object) {
-  scene.cameras.main.fadeOut(350, 15, 29, 51)
-  scene.cameras.main.once('camerafadeoutcomplete', () => scene.scene.start(key, data))
+  // un double toucher ne doit pas lancer deux fois la scène suivante
+  const cam = scene.cameras.main
+  if (leaving.has(scene)) return
+  leaving.add(scene)
+  scene.events.once('shutdown', () => leaving.delete(scene))
+  cam.fadeOut(350, 15, 29, 51)
+  cam.once('camerafadeoutcomplete', () => scene.scene.start(key, data))
 }
