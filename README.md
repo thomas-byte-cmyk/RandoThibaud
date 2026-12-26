@@ -2,14 +2,14 @@
 
 Un jeu d’aventure offert à **Thibaud et Marion** : ils héritent d’un refuge délabré au-dessus de Bärgdorf, le rénovent, explorent la vallée et découvrent le secret de Rosa et Anselme… jusqu’à la grande fête de réouverture.
 
-- **18 jours d’histoire**, un nouveau jour se débloque chaque jour (10 à 20 minutes de jeu).
+- **18 jours d’histoire** (10 à 20 minutes chacun), qui s’enchaînent librement.
 - 8 zones + une zone secrète, 6 mini-jeux, 13 améliorations du refuge, des tenues, des succès, des quêtes cachées.
 - Jouable sur ordinateur et sur téléphone (en mode paysage). La progression est sauvegardée dans le navigateur.
 
 ## Jouer
 - **Téléphone** : boutons à l’écran (◀ ▶ pour marcher, ⤒ pour sauter, E pour agir, ⇄ pour changer de personnage).
 - **Ordinateur** : flèches + Espace, E pour agir, Tab pour changer de personnage.
-- Pour enchaîner plusieurs jours sans attendre le lendemain : Journal → Options, ou ajouter `?testeur=1` à l’adresse.
+- Les jours de l’histoire s’enchaînent sans attendre : dès que les missions d’un jour sont finies, le suivant est disponible sur la carte.
 
 ## Personnaliser
 Le message de fin et la signature sont dans `src/game/config.ts`.

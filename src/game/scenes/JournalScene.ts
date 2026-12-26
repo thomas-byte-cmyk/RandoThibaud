@@ -227,34 +227,24 @@ export class JournalScene extends Phaser.Scene {
       }
       case 'options': {
         this.title('Options')
-        const t = s.tester
-        this.put(txt(this, 60, 175, 'Enchaîner les jours sans attendre le lendemain', 24, C.inkS, { fontStyle: '700' }))
-        this.put(txt(this, 60, 210, 'Normalement, un nouveau jour de l’histoire se débloque chaque jour. Activez ceci pour jouer plusieurs jours d’affilée.', 19, '#555555', { wordWrap: { width: 760 } }))
-        this.put(
-          button(this, 1010, 200, t ? 'Activé' : 'Désactivé', () => {
-            Save.get().tester = !t
-            Save.changed()
-            this.render()
-          }, { w: 220, h: 60, size: 22, color: t ? C.teal : 0x9a8f80 }),
-        )
-        this.put(txt(this, 60, 290, 'Son', 24, C.inkS, { fontStyle: '700' }))
+        this.put(txt(this, 60, 190, 'Son', 24, C.inkS, { fontStyle: '700' }))
         const snd = this.put(
-          button(this, 1010, 300, Sfx.isMuted() ? 'Coupé' : 'Activé', () => {
+          button(this, 1010, 200, Sfx.isMuted() ? 'Coupé' : 'Activé', () => {
             Sfx.toggle()
             this.render()
           }, { w: 220, h: 60, size: 22, color: Sfx.isMuted() ? 0x9a8f80 : C.teal }),
         )
         void snd
-        this.put(txt(this, 60, 380, 'Recommencer l’aventure depuis le début', 24, C.inkS, { fontStyle: '700' }))
+        this.put(txt(this, 60, 290, 'Recommencer l’aventure depuis le début', 24, C.inkS, { fontStyle: '700' }))
         this.put(
-          button(this, 1010, 390, 'Effacer', async () => {
+          button(this, 1010, 300, 'Effacer', async () => {
             if (await confirm(this, 'Effacer toute la progression ?\nC’est définitif.', 'Effacer', 'Annuler')) {
               Save.reset()
               this.scene.start('Title')
             }
           }, { w: 220, h: 60, size: 22, color: C.red }),
         )
-        this.put(txt(this, 60, 480, `« Les Alpes n’ont qu’à bien se tenir ! »\nUn jeu offert à Thibaud et Marion. ${PERSO.signature}\nTout est dessiné par le code, aucune donnée ne quitte ce téléphone (sauvegarde locale).`, 19, '#6b6b6b', { lineSpacing: 6 }))
+        this.put(txt(this, 60, 400, `« Les Alpes n’ont qu’à bien se tenir ! »\nUn jeu offert à Thibaud et Marion. ${PERSO.signature}\nTout est dessiné par le code, aucune donnée ne quitte ce téléphone (sauvegarde locale).`, 19, '#6b6b6b', { lineSpacing: 6 }))
         break
       }
     }

@@ -8,11 +8,9 @@ export const LAST_DAY = 18
 /** l'histoire est terminée : exploration libre */
 export const finished = () => Save.get().day > LAST_DAY
 
-/** le jour courant peut-il être joué maintenant ? (un jour d'histoire par jour réel) */
+/** le jour courant peut-il être joué maintenant ? Les jours s'enchaînent sans attendre (choix de Thomas, 26/12) */
 export function dayAvailable() {
-  const s = Save.get()
-  if (s.day > LAST_DAY) return false
-  return s.tester || s.lastDoneDate !== today()
+  return Save.get().day <= LAST_DAY
 }
 
 /** jour « effectif » pour ce qui est débloqué (zones, améliorations) */

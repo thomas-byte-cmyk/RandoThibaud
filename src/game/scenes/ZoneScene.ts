@@ -352,7 +352,7 @@ export class ZoneScene extends PlatformerScene implements Ctx {
   private async gastonAdvice() {
     const heard = Save.get().collected.filter((c) => c.startsWith('gaston.')).length
     if (Save.pickedToday('gaston') || heard >= GASTON.length) {
-      await this.talk('G> Je n’ai plus de conseil aujourd’hui. Revenez demain, j’en aurai un tout neuf. Enfin, un tout vieux.')
+      await this.talk('G> Je n’ai plus de conseil pour ce jour-ci. Revenez au prochain, j’en aurai un tout neuf. Enfin, un tout vieux.')
       return
     }
     Save.pick('gaston')
@@ -588,9 +588,9 @@ export class ZoneScene extends PlatformerScene implements Ctx {
       root.add(g)
       root.add(txt(this, 0, -200, `Jour ${n} terminé`, 50, C.goldS, { fontStyle: '700' }).setOrigin(0.5))
       root.add(txt(this, 0, -140, `« ${dayDef(n).titre} »`, 30, '#ffffff').setOrigin(0.5))
-      const nextT = n < 18 ? `Demain : jour ${n + 1}. Le refuge vous attend !` : ''
+      const nextT = n < 18 ? `La suite est déjà là : jour ${n + 1}, à ouvrir depuis la carte !` : ''
       root.add(txt(this, 0, -30, 'Le journal a été mis à jour.\nVous pouvez continuer à explorer, ramasser des ressources\net chercher les secrets de la vallée.', 24, '#dfe7f0', { align: 'center', lineSpacing: 6 }).setOrigin(0.5))
-      root.add(txt(this, 0, 70, Save.get().tester ? 'Mode « sans attendre » : le jour suivant est déjà disponible.' : nextT, 24, C.goldS, { align: 'center' }).setOrigin(0.5))
+      root.add(txt(this, 0, 70, nextT, 24, C.goldS, { align: 'center' }).setOrigin(0.5))
       const button = (x: number, label: string, cb: () => void, color: number) => this.makeBtn(x, 170, label, cb, color)
       root.add(button(-170, 'Continuer ici', () => (L.destroy(), resolve()), C.teal))
       root.add(button(170, 'Voir la carte', () => (L.destroy(), resolve(), this.leave()), C.red))
