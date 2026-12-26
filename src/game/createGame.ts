@@ -23,7 +23,7 @@ export function createGame(parent: HTMLElement) {
     width: W,
     height: H,
     backgroundColor: '#0f1d33',
-    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH },
+    scale: { mode: Phaser.Scale.FIT, autoCenter: Phaser.Scale.CENTER_BOTH, fullscreenTarget: parent },
     physics: { default: 'arcade', arcade: { gravity: { x: 0, y: 1400 }, debug: false } },
     input: { activePointers: 4 },
     render: { antialias: true, roundPixels: false },

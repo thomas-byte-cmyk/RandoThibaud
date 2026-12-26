@@ -1,6 +1,6 @@
 import Phaser from 'phaser'
 import { C, H, W, type Who } from '../constants'
-import { button, panel, txt } from '../ui'
+import { button, panel, pinToScreen, txt } from '../ui'
 import { Save } from '../save'
 import { Sfx } from '../audio'
 import { OUTFITS } from '../art/characters'
@@ -22,9 +22,11 @@ export class Layer {
     this.depth = depth
   }
   add<T extends GO>(o: T, dz = 0): T {
-    o.setScrollFactor?.(0)
+    pinToScreen(o)
     o.setDepth?.(this.depth + dz)
     this.items.push(o)
+    // les éléments ajoutés plus tard dans un conteneur doivent aussi rester fixés à l'écran
+    this.scene.events.once('preupdate', () => pinToScreen(o))
     return o
   }
   shade(alpha = 0.6) {
@@ -41,7 +43,7 @@ export function card(scene: Phaser.Scene, o: { kicker: string; titre: string; te
   return new Promise((resolve) => {
     Sfx.success()
     const L = new Layer(scene, D + 200)
-    L.shade(0.65)
+    const shade = L.shade(0.65)
     const root = L.add(scene.add.container(W / 2, H / 2), 1)
     root.add(panel(scene, -360, -250, 720, 500))
     root.add(txt(scene, 0, -210, o.kicker, 22, Phaser.Display.Color.IntegerToColor(o.color ?? C.teal).rgba, { fontStyle: '700' }).setOrigin(0.5))
@@ -58,14 +60,21 @@ export function card(scene: Phaser.Scene, o: { kicker: string; titre: string; te
     })
     root.add(txt(scene, 0, imgs.length ? 110 : -20, o.texte, 24, C.inkS, { align: 'center', wordWrap: { width: 620 }, lineSpacing: 4 }).setOrigin(0.5))
     root.add(
-      button(scene, 0, 190, 'Super !', () => {
-        L.destroy()
-        resolve()
-      }, { w: 240, h: 64, color: o.color ?? C.teal }),
+      button(scene, 0, 190, 'Super !', () => close(), { w: 240, h: 64, color: o.color ?? C.teal }),
     )
+    pinToScreen(root)
     root.setScale(0.8)
     scene.tweens.add({ targets: root, scale: 1, duration: 250, ease: 'Back.easeOut' })
-    if (autotest()) scene.time.delayedCall(150, () => (L.destroy(), resolve()))
+    // toucher n'importe où ferme aussi la carte (après un court instant, pour qu'on ait le temps de la lire)
+    let closed = false
+    const close = () => {
+      if (closed) return
+      closed = true
+      L.destroy()
+      resolve()
+    }
+    scene.time.delayedCall(600, () => shade.once('pointerup', close))
+    if (autotest()) scene.time.delayedCall(150, () => close())
   })
 }
 

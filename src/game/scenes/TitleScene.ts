@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { C, H, W } from '../constants'
 import { Save } from '../save'
-import { button, fadeIn, goto, parallax, txt } from '../ui'
+import { button, fadeIn, fullscreenButton, goto, parallax, toggleFullscreen, txt } from '../ui'
 import { Sfx } from '../audio'
 import { anim, tex } from '../look'
 import { confirm } from './overlays'
@@ -50,6 +50,8 @@ export class TitleScene extends Phaser.Scene {
     const has = Save.hasProgress()
     button(this, W / 2, 330, has ? 'Continuer' : 'Commencer', () => {
       Sfx.unlock()
+      // sur téléphone, on passe directement en plein écran
+      if (!this.sys.game.device.os.desktop && !this.scale.isFullscreen) toggleFullscreen(this)
       goto(this, 'Map')
     }, { w: 340, h: 80, size: 36 })
     if (has)
@@ -63,6 +65,7 @@ export class TitleScene extends Phaser.Scene {
       const m = Sfx.toggle()
       snd.label.setText(m ? 'Son : non' : 'Son : oui')
     }, { w: 120, h: 50, size: 18, color: C.ink })
+    fullscreenButton(this, W - 250, 50, { w: 220 })
 
     txt(this, W - 20, H - 16, 'Un cadeau de Thomas', 20, '#ffffff', { stroke: '#1d2a3a', strokeThickness: 4 }).setOrigin(1, 1)
     if (this.sys.game.device.os.desktop) txt(this, 20, H - 16, 'Clavier : flèches + Espace, E pour agir, Tab pour changer de personnage', 18, '#ffffff', { stroke: '#1d2a3a', strokeThickness: 4 }).setOrigin(0, 1)

@@ -63,6 +63,16 @@ export function parallax(scene: Phaser.Scene, theme: Theme = 'day') {
   }
 }
 
+/**
+ * Fixe un objet ET tout ce qu'il contient à l'écran. Sans ça, quand la caméra a défilé,
+ * Phaser cherche les boutons d'un conteneur au mauvais endroit et le toucher ne marche plus.
+ */
+export function pinToScreen(o: Phaser.GameObjects.GameObject) {
+  ;(o as Phaser.GameObjects.GameObject & { setScrollFactor?: (n: number) => unknown }).setScrollFactor?.(0)
+  const list = (o as unknown as { list?: Phaser.GameObjects.GameObject[] }).list
+  if (Array.isArray(list)) list.forEach(pinToScreen)
+}
+
 export function button(scene: Phaser.Scene, x: number, y: number, label: string, cb: () => void, opts: { w?: number; h?: number; color?: number; size?: number; textColor?: string } = {}) {
   const w = opts.w ?? 300
   const h = opts.h ?? 70
@@ -83,6 +93,13 @@ export function button(scene: Phaser.Scene, x: number, y: number, label: string,
   const t = txt(scene, 0, 0, label, opts.size ?? 30, opts.textColor ?? '#ffffff').setOrigin(0.5)
   cont.add([shadow, bg, t])
   cont.setSize(w, h)
+  // un bouton fixé à l'écran fixe aussi son fond et son texte (sinon le toucher est décalé quand la caméra défile)
+  const baseSF = cont.setScrollFactor.bind(cont)
+  cont.setScrollFactor = (x: number, y?: number) => {
+    baseSF(x, y)
+    cont.list.forEach((c) => (c as Phaser.GameObjects.Graphics).setScrollFactor(x, y))
+    return cont
+  }
   cont.setInteractive({ useHandCursor: true })
   cont.on('pointerover', () => draw(Phaser.Display.Color.ValueToColor(color).lighten(10).color))
   cont.on('pointerout', () => {
@@ -496,13 +513,45 @@ export class Hud {
 }
 
 /** Confirmation « retour à la carte » */
+/** plein écran (Android, ordinateur ; l'iPhone ne le permet pas pour une page web) */
+export function canFullscreen(scene: Phaser.Scene) {
+  return scene.sys.game.device.fullscreen.available
+}
+export function toggleFullscreen(scene: Phaser.Scene) {
+  if (!canFullscreen(scene)) return
+  if (scene.scale.isFullscreen) {
+    scene.scale.stopFullscreen()
+    return
+  }
+  scene.scale.startFullscreen()
+  // une fois en plein écran, on bloque l'écran en paysage quand le téléphone le permet
+  const o = screen.orientation as ScreenOrientation & { lock?: (o: string) => Promise<void> }
+  setTimeout(() => o?.lock?.('landscape').catch(() => undefined), 300)
+}
+/** petit bouton « Plein écran » ; ne s'affiche pas si l'appareil ne le permet pas */
+export function fullscreenButton(scene: Phaser.Scene, x: number, y: number, opts: { w?: number; h?: number; size?: number } = {}) {
+  if (!canFullscreen(scene)) return undefined
+  const label = () => (scene.scale.isFullscreen ? 'Quitter plein écran' : 'Plein écran')
+  const b = button(scene, x, y, label(), () => toggleFullscreen(scene), { w: opts.w ?? 200, h: opts.h ?? 50, size: opts.size ?? 18, color: C.ink })
+  const upd = () => b.active && b.label.setText(label())
+  scene.scale.on('enterfullscreen', upd)
+  scene.scale.on('leavefullscreen', upd)
+  b.once('destroy', () => {
+    scene.scale.off('enterfullscreen', upd)
+    scene.scale.off('leavefullscreen', upd)
+  })
+  return b
+}
+
 export function pauseMenu(scene: Phaser.Scene, onResume: () => void) {
   scene.physics?.world?.pause()
   const items: Phaser.GameObjects.GameObject[] = []
   const shade = scene.add.rectangle(0, 0, W, H, 0x000000, 0.55).setOrigin(0).setScrollFactor(0).setDepth(3000).setInteractive()
   items.push(shade)
-  items.push(panel(scene, W / 2 - 260, H / 2 - 170, 520, 340).setScrollFactor(0).setDepth(3001))
-  items.push(txt(scene, W / 2, H / 2 - 120, 'Pause', 44).setOrigin(0.5).setScrollFactor(0).setDepth(3002))
+  const fs = canFullscreen(scene)
+  const top = fs ? H / 2 - 220 : H / 2 - 170
+  items.push(panel(scene, W / 2 - 260, top, 520, fs ? 440 : 340).setScrollFactor(0).setDepth(3001))
+  items.push(txt(scene, W / 2, top + 50, 'Pause', 44).setOrigin(0.5).setScrollFactor(0).setDepth(3002))
   const close = () => {
     items.forEach((i) => i.destroy())
     scene.physics?.world?.resume()
@@ -510,6 +559,8 @@ export function pauseMenu(scene: Phaser.Scene, onResume: () => void) {
   }
   items.push(button(scene, W / 2, H / 2 - 20, 'Reprendre', close, { color: C.teal }).setScrollFactor(0).setDepth(3002))
   items.push(button(scene, W / 2, H / 2 + 80, 'Retour à la carte', () => scene.scene.start('Map'), { color: C.red }).setScrollFactor(0).setDepth(3002))
+  const fb = fs ? fullscreenButton(scene, W / 2, H / 2 + 170, { w: 300, h: 60, size: 24 }) : undefined
+  if (fb) items.push(fb.setScrollFactor(0).setDepth(3002))
 }
 
 export function fadeIn(scene: Phaser.Scene) {

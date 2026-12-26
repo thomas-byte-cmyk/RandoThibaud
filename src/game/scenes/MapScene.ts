@@ -1,7 +1,7 @@
 import Phaser from 'phaser'
 import { C, H, W } from '../constants'
 import { Save } from '../save'
-import { button, Dialogue, panel, say, txt } from '../ui'
+import { button, Dialogue, fullscreenButton, panel, say, txt } from '../ui'
 import { Sfx } from '../audio'
 import { make, poly } from '../art/util'
 import { drawRefuge, REFUGE_H, REFUGE_W } from '../art/refuge'
@@ -42,6 +42,7 @@ export class MapScene extends Phaser.Scene {
       const m = Sfx.toggle()
       snd.label.setText(m ? 'Son : non' : 'Son : oui')
     }, { w: 120, h: 50, size: 18, color: C.ink })
+    fullscreenButton(this, W - 250, 40, { w: 220 })
 
     if (dayAvailable() && !Save.get().dayIntroSeen) this.time.delayedCall(450, () => void this.intro())
   }
