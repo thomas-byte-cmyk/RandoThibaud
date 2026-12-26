@@ -12,7 +12,7 @@ import { ZONES, ZONE_ORDER, EDEL_TOTAL, PANO_TOTAL, type ZoneDef, type ZoneId } 
 import type { Ctx, MiniKey, Obj } from '../story/types'
 import { GASTON, IDLE } from '../story/days'
 import { UPGRADES, type Upgrade } from '../story/upgrades'
-import { activeMain, closeDay, dayAvailable, dayComplete, dayDef, effDay, finished, objsInZone, pendingMain, zoneUnlocked } from '../story/progress'
+import { activeMain, closeDay, dayAvailable, dayComplete, dayDef, effDay, finished, healProgress, objsInZone, pendingMain, zoneUnlocked } from '../story/progress'
 import { autotest, buildMenu, card, Layer, wardrobe } from './overlays'
 import { anim } from '../look'
 
@@ -86,6 +86,7 @@ export class ZoneScene extends PlatformerScene implements Ctx {
   }
 
   create() {
+    healProgress()
     const def = this.def
     const ev = dayAvailable() ? Save.get().day : 0
     const theme = def.themeByDay?.[ev] ?? def.theme
@@ -543,8 +544,8 @@ export class ZoneScene extends PlatformerScene implements Ctx {
     await this.complete(o)
   }
 
-  async complete(o: Obj) {
-    if (Save.isDone(o.id)) return
+  async complete(o: Obj, alreadyMarked = false) {
+    if (Save.isDone(o.id) && !alreadyMarked) return
     Save.markDone(o.id)
     Sfx.success()
     floatText(this, this.lead.x, this.lead.y - 150, o.side ? 'Quête secrète réussie !' : 'Mission accomplie !', C.goldS, 30)
@@ -636,7 +637,10 @@ export class ZoneScene extends PlatformerScene implements Ctx {
     }
     Save.pay(u.cost)
     await this.hammer()
+    // la mission liée est cochée tout de suite, en même temps que la rénovation
+    const linked = activeMain().filter((o) => o.build === u.id)
     Save.addUpgrade(u.id)
+    linked.forEach((o) => Save.markDone(o.id))
     this.cameras.main.flash(250, 255, 255, 255)
     this.add.particles(1100, 400, 'dust', { speed: { min: 80, max: 260 }, lifespan: 900, quantity: 30, scale: { start: 1, end: 0 }, emitting: false }).setDepth(30).explode(30)
     this.redrawRefuge()
@@ -647,7 +651,7 @@ export class ZoneScene extends PlatformerScene implements Ctx {
     if (n >= 5) unlockAchievement(this, 'cinq_travaux')
     if (n >= UPGRADES.length) unlockAchievement(this, 'chalet')
     await this.talk(this.buildLine(u.id))
-    for (const o of activeMain()) if (o.build === u.id) await this.complete(o)
+    for (const o of linked) await this.complete(o, true)
   }
 
   private buildLine(id: string) {

@@ -6,7 +6,7 @@ import { Sfx } from '../audio'
 import { make, poly } from '../art/util'
 import { drawRefuge, REFUGE_H, REFUGE_W } from '../art/refuge'
 import { ZONES, ZONE_ORDER, type ZoneId } from '../story/zones'
-import { activeMain, dayAvailable, dayDef, finished, markIntroSeen, objsInZone, pendingMain, startedSides, zoneUnlocked, LAST_DAY } from '../story/progress'
+import { activeMain, dayAvailable, dayDef, finished, healProgress, markIntroSeen, objsInZone, pendingMain, startedSides, zoneUnlocked, LAST_DAY } from '../story/progress'
 import { parseLines } from './ZoneScene'
 import { UPGRADES } from '../story/upgrades'
 
@@ -30,6 +30,7 @@ export class MapScene extends Phaser.Scene {
   }
 
   create() {
+    healProgress()
     this.busy = false
     this.introRunning = false
     this.cameras.main.fadeIn(400, 15, 29, 51)

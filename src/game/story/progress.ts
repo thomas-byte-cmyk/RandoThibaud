@@ -89,3 +89,23 @@ export const pickKey = () => `${today()}|${Save.get().day}`
 export function objText(o: Obj) {
   return o.text
 }
+
+/**
+ * Répare une partie interrompue : si une rénovation est faite mais que la mission
+ * correspondante n'a pas été cochée (page rechargée au mauvais moment), on la coche.
+ * Renvoie true si quelque chose a été réparé.
+ */
+export function healProgress() {
+  const day = Save.get().day
+  let fixed = false
+  for (const d of DAYS) {
+    if (d.n > day) break
+    for (const o of d.objs) {
+      if (o.build && Save.hasUpgrade(o.build) && !Save.isDone(o.id)) {
+        Save.markDone(o.id)
+        fixed = true
+      }
+    }
+  }
+  return fixed
+}
